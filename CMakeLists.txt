@@ -1,8 +1,55 @@
+# Basic properties
 CMAKE_MINIMUM_REQUIRED(VERSION 3.10)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
 project(Aurora)
 add_executable(AuroraClient)
+add_executable(AuroraServer)
+
+include(FetchContent)
+
+# httplib library
+
+FetchContent_Declare(httplib
+    GIT_REPOSITORY https://github.com/yhirose/cpp-httplib
+    GIT_TAG        master
+)
+FetchContent_MakeAvailable(httplib)
+
+# ftxui library
+
+FetchContent_Declare(ftxui
+  GIT_REPOSITORY https://github.com/ArthurSonzogni/ftxui
+  GIT_TAG v7.0.3
+)
+FetchContent_MakeAvailable(ftxui)
+
 target_sources(AuroraClient
     PRIVATE
         client/entry.cpp
+        client/dialogs/connect.cpp
+        client/dialogs/splash.cpp
+        client/dialogs/dialing.cpp
+        client/dialogs/client_dialogs.hpp
         common/banner.hpp
+)
+
+target_sources(AuroraServer
+    PRIVATE
+        server/entry.cpp
+        common/banner.hpp
+)
+
+target_link_libraries(AuroraClient
+    PRIVATE
+        httplib::httplib
+        ftxui::ftxui
+)
+
+target_link_libraries(AuroraServer
+    PRIVATE
+        httplib::httplib
+        ftxui::ftxui
 )
