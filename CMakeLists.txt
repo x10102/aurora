@@ -28,14 +28,17 @@ FetchContent_MakeAvailable(ftxui)
 
 target_sources(AuroraClient
     PRIVATE
+        common/constants.hpp
+        common/banner.hpp
+        common/sitedef.hpp
+        common/sitedef.cpp
+        common/utils.hpp
         client/entry.cpp
         client/dialogs/connect.cpp
         client/dialogs/splash.cpp
         client/dialogs/dialing.cpp
         client/dialogs/page.cpp
-        client/dialogs/client_dialogs.hpp
-        common/constants.hpp
-        common/banner.hpp
+        client/dialogs/client_dialogs.hpp  
 )
 
 target_sources(AuroraServer

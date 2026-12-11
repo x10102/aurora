@@ -8,6 +8,7 @@
 
 #include "dialogs/client_dialogs.hpp"
 #include "../common/constants.hpp"
+#include "../common/sitedef.hpp"
 
 enum ClientPage {
     SPLASH = 0,
@@ -30,6 +31,24 @@ void fetchPageAsync(std::string url, ftxui::App *app, std::function<void(std::st
         const std::string err = httplib::to_string(response.error());
         app->Post([err, errCallback] {errCallback(err);});
     }
+}
+
+aurora::SiteDefinition buildTestSiteDef(std::string content) {
+    using namespace aurora;
+    SiteDefinition def;
+    Node label1 = {{}, TEXT, {}, "Bold: "};
+    Node label2 = {{}, TEXT, {}, "Italic: "};
+    Node label3 = {{}, TEXT, {}, "Colored: "};
+    Node text1 = {{{"bold", "yes"}}, TEXT, {}, content};
+    Node text2 = {{{"italic", "yes"}}, TEXT, {}, content};
+    Node text3 = {{{"red", "yes"}}, TEXT, {}, content};
+    Node hbox1 = {{}, HBOX, {label1, text1}, false};
+    Node hbox2 = {{}, HBOX, {label2, text2}, false};
+    Node hbox3 = {{}, HBOX, {label3, text3}, false};
+    Node container = {{}, VBOX, {hbox1, hbox2, hbox3}, false};
+
+    def.nodes.push_back(container);
+    return def;
 }
 
 int main(int argc, char** argv) {
@@ -57,7 +76,8 @@ int main(int argc, char** argv) {
                         std::format("http://{}:{}", ip, port), 
                         &app, 
                         [&](std::string data) {
-                            auto page = client_dialogs::makePage(data);
+                            auto def = buildTestSiteDef(data);
+                            auto page = client_dialogs::makePage(def);
                             fetchError.first = false;
                             tabs->Add(page);
                             tabs->SetActiveChild(page);
