@@ -1,11 +1,9 @@
 #include <iostream>
 #include <httplib.h>
-
-#define DEFAULT_BIND "0.0.0.0"
-#define DEFAULT_PORT 7777
-#define CONTENT_TYPE "application/vnd.aurora"
+#include "../common/constants.hpp"
 
 void handleIndexRoute(const httplib::Request &req, httplib::Response &resp) {
+    std::cout << "Sent response to " << req.remote_addr << std::endl;
     resp.set_content("Hello bro I am the server", CONTENT_TYPE);
 }
 
@@ -16,7 +14,7 @@ void serve() {
 }
 
 int main(int argc, char** argv) {
-    std::cout << "Serving on " << DEFAULT_BIND << ':' << DEFAULT_PORT << "...";
+    std::cout << "Serving on " << DEFAULT_BIND << ':' << DEFAULT_PORT << "..." << std::endl;
     std::cout.flush();
     serve();
     return 0;

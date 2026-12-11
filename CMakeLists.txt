@@ -1,6 +1,6 @@
 # Basic properties
 CMAKE_MINIMUM_REQUIRED(VERSION 3.10)
-set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
@@ -32,7 +32,9 @@ target_sources(AuroraClient
         client/dialogs/connect.cpp
         client/dialogs/splash.cpp
         client/dialogs/dialing.cpp
+        client/dialogs/page.cpp
         client/dialogs/client_dialogs.hpp
+        common/constants.hpp
         common/banner.hpp
 )
 
@@ -40,6 +42,7 @@ target_sources(AuroraServer
     PRIVATE
         server/entry.cpp
         common/banner.hpp
+        common/constants.hpp
 )
 
 target_link_libraries(AuroraClient

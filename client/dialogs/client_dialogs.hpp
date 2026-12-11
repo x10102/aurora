@@ -5,10 +5,13 @@
 #include <string>
 #include <ftxui/component/component.hpp>
 
+typedef std::pair<bool, std::string> fetch_error;
+
 namespace client_dialogs {
-    ftxui::Component makeConnectDialog(std::string &ip, std::string &port, std::function<void()> callback);
+    ftxui::Component makeConnectDialog(std::string &ip, std::string &port, std::function<void()> callback, fetch_error &error);
     ftxui::Component makeSplashDialog();
     ftxui::Component makeDialingDialog(std::string host);
+    ftxui::Component makePage(std::string content);
 }
 
 #endif

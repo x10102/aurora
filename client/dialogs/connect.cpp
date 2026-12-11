@@ -1,6 +1,8 @@
 #include <cctype>
+#include <format>
 #include <ftxui/component/component_options.hpp>
 #include <ftxui/dom/flexbox_config.hpp>
+#include <ftxui/screen/color.hpp>
 #include <functional>
 #include <ftxui/dom/elements.hpp>
 #include <ftxui/screen/screen.hpp>
@@ -10,7 +12,7 @@
 
 #include "client_dialogs.hpp"
 
-ftxui::Component client_dialogs::makeConnectDialog(std::string &ip, std::string &port, std::function<void()> callback) {
+ftxui::Component client_dialogs::makeConnectDialog(std::string &ip, std::string &port, std::function<void()> callback, fetch_error &error) {
     using namespace ftxui;
 
     auto inputOpt = InputOption();
@@ -28,7 +30,7 @@ ftxui::Component client_dialogs::makeConnectDialog(std::string &ip, std::string 
 
     auto container = Container::Vertical({ipInput, portInput, connectBtn});
 
-    auto connectDialog = Renderer(container, [ipInput, portInput, connectBtn] { return flexbox({
+    auto connectDialog = Renderer(container, [ipInput, portInput, connectBtn, &error] { return flexbox({
             vbox({
                 text("Connect to server") | hcenter,
                 separatorEmpty(),
@@ -41,7 +43,11 @@ ftxui::Component client_dialogs::makeConnectDialog(std::string &ip, std::string 
                     separatorEmpty(), 
                     portInput->Render() | size(ftxui::WIDTH, ftxui::GREATER_THAN, 20)}),
                 separatorEmpty(),
-                hbox({connectBtn->Render()}) | center 
+                hbox({connectBtn->Render()}) | center,
+                separatorEmpty(),
+                (error.first ? hflow({
+                    text(std::format("Error: {}", error.second))
+                }) | bgcolor(Color::Palette256::Red1) : emptyElement())
             }) | bgcolor(Color::Palette256::Blue3)
             
         },
