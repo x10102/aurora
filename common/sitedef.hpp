@@ -9,8 +9,10 @@
 #include <utility>
 #include <variant>
 #include <vector>
+#include <nlohmann/json.hpp>
 
 using std::string, std::unordered_map, std::vector;
+using namespace nlohmann;
 
 class ParserError : public std::exception {
 private:
@@ -32,19 +34,23 @@ public:
 
 namespace aurora {
 
+    typedef std::unordered_map<string, string> node_param_t;
+    typedef std::variant<std::string, uint64_t, bool, std::nullptr_t> node_data_t;
+
     enum NodeType {
         TEXT,
         HBOX,
         VBOX,
     };
 
-    typedef std::variant<std::string, uint64_t, bool> NodeData;
-
     struct Node {
-        unordered_map<string, string> params;
-        NodeType _class; // TODO: This should be an enum or a container class later
+        node_param_t params;
+        NodeType _class;
         vector<Node> children;
-        NodeData data;
+        node_data_t data;
+
+        json toJson();
+        static Node fromJson(json data);
     };
 
     class SiteDefinition {
@@ -53,6 +59,8 @@ namespace aurora {
         vector<Node> nodes;
 
         static SiteDefinition fromStream(std::istream &stream);
+        json toJson();
+        static SiteDefinition fromJson(json data);
     };
 }
 

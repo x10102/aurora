@@ -26,6 +26,13 @@ FetchContent_Declare(ftxui
 )
 FetchContent_MakeAvailable(ftxui)
 
+# JSON library
+
+FetchContent_Declare(json 
+    URL https://github.com/nlohmann/json/releases/download/v3.12.0/json.tar.xz
+)
+FetchContent_MakeAvailable(json)
+
 target_sources(AuroraClient
     PRIVATE
         common/constants.hpp
@@ -52,10 +59,12 @@ target_link_libraries(AuroraClient
     PRIVATE
         httplib::httplib
         ftxui::ftxui
+        nlohmann_json::nlohmann_json
 )
 
 target_link_libraries(AuroraServer
     PRIVATE
         httplib::httplib
         ftxui::ftxui
+        nlohmann_json::nlohmann_json
 )

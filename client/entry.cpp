@@ -76,7 +76,7 @@ int main(int argc, char** argv) {
                         std::format("http://{}:{}", ip, port), 
                         &app, 
                         [&](std::string data) {
-                            auto def = buildTestSiteDef(data);
+                            auto def = aurora::SiteDefinition::fromJson(json::from_msgpack(data));
                             auto page = client_dialogs::makePage(def);
                             fetchError.first = false;
                             tabs->Add(page);

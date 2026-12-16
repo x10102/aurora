@@ -4,6 +4,12 @@
 #include <ranges>
 #include <string>
 #include <string_view>
+#include <nlohmann/json.hpp>
+
+// TODO: If we theoretically at some point have a large page, the JSON field names will
+// take up a lot of space in the traffic, even encoded as messagepack, change them to single letters
+
+using namespace nlohmann;
 
 aurora::SiteDefinition aurora::SiteDefinition::fromStream(std::istream &stream) {
     SiteDefinition def;
@@ -28,5 +34,73 @@ aurora::SiteDefinition aurora::SiteDefinition::fromStream(std::istream &stream) 
             break;
     }
 
+    return def;
+}
+
+json aurora::Node::toJson() {
+    json data;
+    if(this->params.size() > 0) {
+        data["params"] = this->params;
+    }
+
+    data["type"] = this->_class;
+
+    if(this->children.size() > 0) {
+        data["children"] = json::array();
+        for(auto &child : this->children) {
+            data["children"].push_back(child.toJson());
+        }
+    }
+    
+    switch(this->_class) {
+        case HBOX:
+        case VBOX:
+            data["data"] = nullptr;
+            break;
+        case TEXT:
+            data["data"] = std::get<std::string>(this->data);
+            break;
+    }
+    return data;
+}
+
+aurora::Node aurora::Node::fromJson(json data) {
+    aurora::Node n;
+    if(data.contains("params")) {
+        n.params = data["params"].get<aurora::node_param_t>();
+    }
+    n._class = data["type"].get<aurora::NodeType>();
+    switch(n._class) {
+        case TEXT:
+            n.data = data["data"].get<std::string>();
+            break;
+        default:
+            n.data = nullptr;
+    }
+    if(data.contains("children")) {
+        for(auto &child : data["children"].get<std::vector<json>>()) {
+            n.children.push_back(aurora::Node::fromJson(child));
+        }
+    }
+    return n;
+}
+
+json aurora::SiteDefinition::toJson() {
+    json data;
+    data["version"] = this->version;
+    data["nodes"] = json::array();
+    for(auto &node : this->nodes) {
+        data["nodes"].push_back(node.toJson());
+    }
+    return data;
+}
+
+aurora::SiteDefinition aurora::SiteDefinition::fromJson(json data) {
+    using aurora::SiteDefinition, aurora::Node;
+    SiteDefinition def;
+    def.version = data["version"].get<string>();
+    for(auto &node : data["nodes"].get<json>()) {
+        def.nodes.push_back(Node::fromJson(node));
+    }
     return def;
 }
