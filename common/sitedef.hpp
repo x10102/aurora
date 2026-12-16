@@ -41,6 +41,7 @@ namespace aurora {
         TEXT,
         HBOX,
         VBOX,
+        FLEX,
     };
 
     struct Node {

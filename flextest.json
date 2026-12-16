@@ -1,0 +1,30 @@
+{
+    "version": "0.0",
+    "nodes": [{
+        "type": 3,
+        "params": {
+            "content": "center",
+            "items": "center",
+            "justify": "even",
+            "border": "yes",
+            "dir": "row"
+        },
+        "children": [
+            {
+            "type": 0,
+            "data": "Ahoj bro",
+            "params": {
+                "border": "yes"
+            }
+            },
+            {
+            "type": 0,
+            "data": "Ahoj vro",
+            "params": {
+                "red": "yes",
+                "border": "yes"
+            }
+            }
+        ]
+    }]
+}

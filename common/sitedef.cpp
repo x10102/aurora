@@ -55,6 +55,7 @@ json aurora::Node::toJson() {
     switch(this->_class) {
         case HBOX:
         case VBOX:
+        case FLEX:
             data["data"] = nullptr;
             break;
         case TEXT:
