@@ -5,8 +5,8 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 project(Aurora)
-add_executable(AuroraClient)
-add_executable(AuroraServer)
+add_executable(aurora-client)
+add_executable(aurora-server)
 
 include(FetchContent)
 
@@ -33,7 +33,7 @@ FetchContent_Declare(json
 )
 FetchContent_MakeAvailable(json)
 
-target_sources(AuroraClient
+target_sources(aurora-client
     PRIVATE
         common/constants.hpp
         common/banner.hpp
@@ -48,21 +48,21 @@ target_sources(AuroraClient
         client/dialogs/client_dialogs.hpp  
 )
 
-target_sources(AuroraServer
+target_sources(aurora-server
     PRIVATE
         server/entry.cpp
         common/banner.hpp
         common/constants.hpp
 )
 
-target_link_libraries(AuroraClient
+target_link_libraries(aurora-client
     PRIVATE
         httplib::httplib
         ftxui::ftxui
         nlohmann_json::nlohmann_json
 )
 
-target_link_libraries(AuroraServer
+target_link_libraries(aurora-server
     PRIVATE
         httplib::httplib
         ftxui::ftxui
