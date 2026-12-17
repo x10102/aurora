@@ -4,7 +4,7 @@
 #include <ranges>
 #include <string>
 #include <string_view>
-#include <nlohmann/json.hpp>
+#include <nlohmann/json_fwd.hpp>
 
 // TODO: If we theoretically at some point have a large page, the JSON field names will
 // take up a lot of space in the traffic, even encoded as messagepack, change them to single letters

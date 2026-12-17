@@ -8,6 +8,21 @@ project(Aurora)
 add_executable(aurora-client)
 add_executable(aurora-server)
 
+add_library(common
+    STATIC 
+        common/banner.hpp
+        common/constants.hpp
+        common/http_headers.hpp
+        common/sitedef.cpp
+        common/sitedef.hpp
+        common/utils.hpp
+)
+
+target_link_libraries(common
+    PUBLIC
+        nlohmann_json::nlohmann_json
+)
+
 include(FetchContent)
 
 # httplib library
@@ -35,31 +50,30 @@ FetchContent_MakeAvailable(json)
 
 target_sources(aurora-client
     PRIVATE
-        common/constants.hpp
-        common/banner.hpp
-        common/sitedef.hpp
-        common/sitedef.cpp
-        common/utils.hpp
         client/entry.cpp
         client/dialogs/connect.cpp
         client/dialogs/splash.cpp
         client/dialogs/dialing.cpp
         client/dialogs/page.cpp
-        client/dialogs/client_dialogs.hpp  
+        client/dialogs/client_dialogs.hpp
+        client/app_container.hpp  
+        client/app_container.cpp
+        client/http_client.hpp
+        client/http_client.cpp
 )
 
 target_sources(aurora-server
     PRIVATE
         server/entry.cpp
-        common/banner.hpp
-        common/constants.hpp
 )
+
 
 target_link_libraries(aurora-client
     PRIVATE
         httplib::httplib
         ftxui::ftxui
         nlohmann_json::nlohmann_json
+        common
 )
 
 target_link_libraries(aurora-server
@@ -67,4 +81,5 @@ target_link_libraries(aurora-server
         httplib::httplib
         ftxui::ftxui
         nlohmann_json::nlohmann_json
+        common
 )
