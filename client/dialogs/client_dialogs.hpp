@@ -9,12 +9,14 @@
 
 typedef std::pair<bool, std::string> fetch_error;
 
+class AppContainer;
+
 namespace client_dialogs {
     ftxui::Component makeConnectDialog(std::string &ip, std::string &port, std::function<void()> callback, fetch_error &error);
     ftxui::Component makeSplashDialog();
     ftxui::Component makeDialingDialog(std::string &host, std::string &port);
-    ftxui::Component makePage(aurora::SiteDefinition &def);
-    ftxui::Component renderFromDef(aurora::SiteDefinition &def);
+    ftxui::Component makePage(aurora::SiteDefinition &def, AppContainer *app);
+    ftxui::Component renderFromDef(aurora::SiteDefinition &def, AppContainer *app);
 }
 
 #endif

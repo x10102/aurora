@@ -42,6 +42,7 @@ namespace aurora {
         HBOX,
         VBOX,
         FLEX,
+        BUTTON,
     };
 
     struct Node {

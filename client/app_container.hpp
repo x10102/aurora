@@ -25,6 +25,8 @@ private:
 protected:
     void onConnect();
     void onConnectError(std::string error);
+    void onButtonEventCallback(std::string eventId);
+    bool handleKeyEvent(ftxui::Event e);
 
 public:
     AppContainer(ftxui::App *app);

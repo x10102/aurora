@@ -2,6 +2,7 @@
 #include <thread>
 #include <format>
 #include <iostream>
+#include <fstream>
 #include <ftxui/ftxui.hpp>
 #include "app_container.hpp"
 #include "dialogs/client_dialogs.hpp"
@@ -43,6 +44,19 @@ void AppContainer::onConnectError(std::string error) {
     app->PostEvent(ftxui::Event::Custom);
 }
 
+bool AppContainer::handleKeyEvent(ftxui::Event e) {
+    if(e == ftxui::Event::CtrlQ) {
+        app->Exit();
+        return true;
+    }
+    return false;
+}
+
+void AppContainer::onButtonEventCallback(std::string eventId) {
+    // TODO: Error handling
+    this->client.reportEvent("/", eventId, "", [](string s){});
+}
+
 void AppContainer::run() {
     using namespace ftxui;
 
@@ -61,13 +75,17 @@ void AppContainer::run() {
         app->PostEvent(Event::Custom);
     });
 
-    this->app->Loop(tabView);
+    auto evtHandler = ftxui::CatchEvent(this->tabView, [this](ftxui::Event e){return this->handleKeyEvent(e);});
+
+    this->app->Loop(evtHandler);
+    switchSplashThread.join();
+    std::cout << "Bye!" << std::endl;
 }
 
 void AppContainer::renderPage(std::string data) {
     try {
         auto def = aurora::SiteDefinition::fromJson(json::from_msgpack(data));
-        auto page = client_dialogs::makePage(def);
+        auto page = client_dialogs::makePage(def, this);
         fetchError.first = false;
         tabView->Add(page);
         tabView->SetActiveChild(page);

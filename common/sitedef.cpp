@@ -59,6 +59,7 @@ json aurora::Node::toJson() {
             data["data"] = nullptr;
             break;
         case TEXT:
+        case BUTTON:
             data["data"] = std::get<std::string>(this->data);
             break;
     }
@@ -73,6 +74,7 @@ aurora::Node aurora::Node::fromJson(json data) {
     n._class = data["type"].get<aurora::NodeType>();
     switch(n._class) {
         case TEXT:
+        case BUTTON:
             n.data = data["data"].get<std::string>();
             break;
         default:

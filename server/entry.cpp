@@ -21,7 +21,8 @@ session_id_t generateSessionId() {
 }
 
 session_id_t checkSessionHeaders(const httplib::Request &req, httplib::Response &res) {
-    if(req.has_header(http_headers::SESSION_ID)) {
+    // ID 0 means no session assigned yet
+    if(req.has_header(http_headers::SESSION_ID) && req.get_header_value_u64(http_headers::SESSION_ID)) {
         return req.get_header_value_u64(http_headers::SESSION_ID);
     }
     session_id_t newId = generateSessionId();
@@ -30,10 +31,29 @@ session_id_t checkSessionHeaders(const httplib::Request &req, httplib::Response 
 }
 
 void handleIndexRoute(const httplib::Request &req, httplib::Response &resp, std::string text) {
-    std::cout << "Sent response to " << req.remote_addr << std::endl;
-    const json data = json::parse(text);
-    const auto binary = json::to_msgpack(data);
+    session_id_t sess = checkSessionHeaders(req, resp);
+    std::cout << std::format("[{}] Sent response to {}:{}", sess, req.remote_addr, req.remote_port) << std::endl;
+    json data;
+    std::vector<unsigned char> binary;
+    try {
+        data = json::parse(text);
+    } catch(std::exception) {
+        std::cout << "Failed to decode JSON" << std::endl;
+    }
+    try {
+        binary = json::to_msgpack(data);
+    } catch(std::exception) {
+        std::cout << "Failed to encode messagepack" << std::endl;
+    }
+    
     resp.set_content(std::string(binary.begin(), binary.end()), CONTENT_TYPE);
+}
+
+void handleClientEvent(const httplib::Request &req, httplib::Response &resp) {
+    std::cout << std::format("[{}] Event received: {}", req.get_header_value(http_headers::SESSION_ID), req.get_header_value(http_headers::EVENT_ID)) << std::endl;
+    resp.status = aurora::EVENT_RECEIVED;
+    resp.reason = "EVENT RECEIVED";
+    resp.set_content("OK", CONTENT_TYPE);
 }
 
 void serve(std::string response) {
@@ -41,6 +61,7 @@ void serve(std::string response) {
     svr.Get("/", [response](const httplib::Request &req, httplib::Response &resp){
         return handleIndexRoute(req, resp, response);
     });
+    svr.CustomRoute("EVENT", "/", handleClientEvent);
     svr.listen(DEFAULT_BIND, DEFAULT_PORT);
 }
 

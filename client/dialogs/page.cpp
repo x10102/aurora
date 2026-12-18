@@ -12,7 +12,7 @@
 #include "../../common/sitedef.hpp"
 #include "../../common/utils.hpp"
 
-static ftxui::ElementDecorator decorate(aurora::Node &node) {
+static ftxui::ElementDecorator decorate(aurora::Node node) {
     ftxui::ElementDecorator dec = emptyDecorator;
 
     if(node.params.contains("bold")) {
@@ -104,38 +104,62 @@ static ftxui::FlexboxConfig makeFlexConfig(aurora::node_param_t params) {
     return cfg;
 }
 
-static ftxui::Element renderNode(aurora::Node node) {
+class AppContainer {
+    public: void onButtonEventCallback(std::string eventId);
+};
+
+static ftxui::Component renderNode(aurora::Node node, AppContainer *app) {
     using namespace ftxui;
     using namespace aurora;
 
     switch(node._class) {
-        case aurora::TEXT:
-            return text(std::get<std::string>(node.data)) | decorate(node);
+        case TEXT:
+            return Renderer([node] {return ftxui::text(std::get<std::string>(node.data)); } ) | decorate(node);
         case VBOX:
         case HBOX: {
-            std::vector<ftxui::Element> children;
+            Components children;
             for(auto child : node.children) {
-                children.push_back(std::move(renderNode(child)));
+                children.push_back(std::move(renderNode(child, app)));
             }
-            return node._class == HBOX ? hbox(std::move(children)) | decorate(node) 
-                                       : vbox(std::move(children)) | decorate(node);
+            return node._class == HBOX ? Container::Horizontal(std::move(children)) | decorate(node) 
+                                       : Container::Vertical(std::move(children)) | decorate(node);
         }
         case FLEX: {
-            std::vector<ftxui::Element> children;
+            // Create renderers for all the children
+            Components children;
             for(auto child : node.children) {
-                children.push_back(std::move(renderNode(child)));
+                children.push_back(std::move(renderNode(child, app)));
             }
+            // Parse the config
             FlexboxConfig config = makeFlexConfig(node.params);
-            return flexbox(std::move(children), config) | decorate(node);
+
+            // Create a container to pass to the renderer to make input handling work
+            Component cont = config.direction == FlexboxConfig::Direction::Row || config.direction == FlexboxConfig::Direction::RowInversed ?
+                                Container::Horizontal(children) : Container::Vertical(children);
+            
+            // Finally create the renderer, everything is passed by value since the references die at the end of this function
+            // Inefficient especially for node since the amount of subtrees copied grows exponentially (more or less)
+            // TODO: Make decorate() only take the param map by value, or figure out sth. better
+            return Renderer(cont, [children, config, node] {
+                std::vector<Element> rendered;
+                for(auto c : children) rendered.push_back(c->Render());
+                return flexbox(std::move(rendered), config) | decorate(node);
+            });
         }
-        
-      break;
+        case BUTTON: {
+            std::string label = std::get<std::string>(node.data);
+            std::string eventId = node.params["eventId"];
+            auto btn = ftxui::Button(label, 
+                                    std::bind(&AppContainer::onButtonEventCallback, app, eventId), 
+                                    ftxui::ButtonOption::Simple()) | decorate(node);
+            return btn;
+        }
     }
 
 }
 
-ftxui::Component client_dialogs::makePage(aurora::SiteDefinition &def) {
+ftxui::Component client_dialogs::makePage(aurora::SiteDefinition &def, AppContainer *app) {
     using namespace ftxui;
-    auto page = Renderer([def] {return renderNode(def.nodes.at(0));});
-    return page;
+    auto root = renderNode(def.nodes.at(0), app);
+    return root;
 }
