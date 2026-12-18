@@ -30,7 +30,7 @@ void AppContainer::onConnect() {
     client.setHost(currentIp, std::stoi(currentPort));
 
     std::jthread(&AuroraHttpClient::fetchRoute,
-                this->client, 
+                std::ref(this->client), 
                 "/",
                 [this](std::string data) { this->renderPage(data); },
                 [this](std::string err) { this->onConnectError(err); }
@@ -86,17 +86,21 @@ void AppContainer::renderPage(std::string data) {
     try {
         auto def = aurora::SiteDefinition::fromJson(json::from_msgpack(data));
         auto page = client_dialogs::makePage(def, this);
-        fetchError.first = false;
-        tabView->Add(page);
-        tabView->SetActiveChild(page);
+        app->Post([page, this] {
+            fetchError.first = false;
+            tabView->Add(page);
+            tabView->SetActiveChild(page);
+        }); 
         app->PostEvent(ftxui::Event::Custom);
     } catch(std::exception e) {
         // TODO: FTXUI writes to ALTBUF so this will never get printed
         // We have to buffer all errors and print them once the app exits
         std::cerr << "Error when connecting to " << currentIp << ":" << currentPort << " - " << e.what() << std::endl;
-        fetchError.first = true;
-        fetchError.second = "The server sent invalid data";
-        currentPage = CONNECT;
+        app->Post([this] {
+            fetchError.first = true;
+            fetchError.second = "The server sent invalid data";
+            currentPage = CONNECT;
+        });
         app->PostEvent(ftxui::Event::Custom);
     }
 }
