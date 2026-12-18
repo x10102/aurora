@@ -13,6 +13,10 @@ No. I like writing code.
 
 ## Build?
 Clone, `cmake`, `make`, `aurora-server <definition file>` to start server, `aurora-client` to connect.
+Needs C++23, or at least what CLang supports of it
+
+## What is a definition file?
+It's not working yet bro I told you, read the code and figure it out.
 
 ## TODO
 - [X] Connection UI
