@@ -155,7 +155,7 @@ static ftxui::Component renderNode(aurora::Node node, AppContainer *app) {
             return btn;
         }
     }
-
+    return Renderer([]{return text("[UNSUPPORTED NODE]");});
 }
 
 ftxui::Component client_dialogs::makePage(aurora::SiteDefinition &def, AppContainer *app) {
