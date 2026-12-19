@@ -53,14 +53,15 @@ json aurora::Node::toJson() {
     }
     
     switch(this->_class) {
-        case HBOX:
-        case VBOX:
-        case FLEX:
-            data["data"] = nullptr;
-            break;
         case TEXT:
         case BUTTON:
             data["data"] = std::get<std::string>(this->data);
+            break;
+        case SEPARATOR:
+            data["data"] = std::get<std::uint64_t>(this->data);
+            break;
+        default:
+            data["data"] = nullptr;
             break;
     }
     return data;
@@ -76,6 +77,9 @@ aurora::Node aurora::Node::fromJson(json data) {
         case TEXT:
         case BUTTON:
             n.data = data["data"].get<std::string>();
+            break;
+        case SEPARATOR:
+            n.data = data["data"].get<std::uint64_t>();
             break;
         default:
             n.data = nullptr;

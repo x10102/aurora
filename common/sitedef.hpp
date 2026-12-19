@@ -37,12 +37,23 @@ namespace aurora {
     typedef std::unordered_map<string, string> node_param_t;
     typedef std::variant<std::string, uint64_t, bool, std::nullptr_t> node_data_t;
 
+    enum SeparatorType {
+        NORMAL,
+        BLANK,
+        HEAVY,
+        LIGHT,
+        DASHED,
+        DOUBLE
+        // TODO: fill in the rest
+    };
+
     enum NodeType {
         TEXT,
         HBOX,
         VBOX,
         FLEX,
         BUTTON,
+        SEPARATOR
     };
 
     struct Node {

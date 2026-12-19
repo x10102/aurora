@@ -30,6 +30,35 @@ static ftxui::ElementDecorator decorate(aurora::Node node) {
     return dec;
 }
 
+static ftxui::Component makeSeparatorRenderer(aurora::node_data_t data) {
+    using namespace ftxui;
+    using namespace aurora;
+    #define RENDERER(f) Renderer([]{return f;})
+    if(!std::holds_alternative<uint64_t>(data)) {
+        // Possibly invalid but no need to break stuff over a separator
+        return Renderer([]{return separator();}); 
+    }
+        
+    SeparatorType type = static_cast<SeparatorType>(std::get<uint64_t>(data));
+
+    switch(type) {
+        case SeparatorType::BLANK:
+            return RENDERER(separatorEmpty());
+        case SeparatorType::DASHED:
+            return RENDERER(separatorDashed());
+        case SeparatorType::DOUBLE:
+            return RENDERER(separatorDouble());
+        case SeparatorType::HEAVY:
+            return RENDERER(separatorHeavy());
+        case SeparatorType::LIGHT:
+            return RENDERER(separatorLight());
+        case SeparatorType::NORMAL:
+        default:
+            return RENDERER(separator());
+    }
+    #undef RENDERER
+}
+
 using ftxui::FlexboxConfig;
 template <typename E>
 using ParamMap = std::unordered_map<std::string, E>;
@@ -153,6 +182,9 @@ static ftxui::Component renderNode(aurora::Node node, AppContainer *app) {
                                     std::bind(&AppContainer::onButtonEventCallback, app, eventId), 
                                     ftxui::ButtonOption::Simple()) | decorate(node);
             return btn;
+        }
+        case SEPARATOR: {
+            return makeSeparatorRenderer(node.data);
         }
     }
     return Renderer([]{return text("[UNSUPPORTED NODE]");});
